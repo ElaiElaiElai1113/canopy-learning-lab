@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Canopy · Field station</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <script defer src="/studio.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#workspace">Skip to workspace</a>
+    <aside>
+      <a class="brand" href="#home"
+        ><svg viewBox="0 0 40 40" aria-hidden="true">
+          <path
+            d="M20 37V13M20 27Q1 30 3 9Q20 10 20 27M20 20Q20 1 37 3Q39 20 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          /></svg
+        >Canopy</a
+      >
+      <nav aria-label="Workspace"></nav>
+      <a href="/" class="notebook">Field notebook ↗</a>
+    </aside>
+    <div class="shell">
+      <header>
+        <span class="crumb">Field school <b>/</b> Studio</span>
+        <span class="model" id="mode">Local lab</span>
+        <label
+          ><span class="hidden">Demo learner</span
+          ><select id="persona">
+            <option value="reed">Reed · Instructor</option>
+            <option value="fern">Fern · Learner</option>
+          </select></label
+        >
+      </header>
+      <main id="workspace" tabindex="-1">
+        <div id="feedback" role="status">Opening your workspace…</div>
+        <div id="content"></div>
+      </main>
+      <footer>
+        Independent demo &nbsp;·&nbsp; Fictional data &nbsp;·&nbsp; External
+        deliveries simulated
+      </footer>
+    </div>
+    <template id="art">
+      <svg
+        viewBox="0 0 540 285"
+        preserveAspectRatio="xMidYMax slice"
+        role="img"
+        aria-label="A map of the estuary survey route"
+      >
+        <defs>
+          <pattern
+            id="grid"
+            width="34"
+            height="34"
+            patternUnits="userSpaceOnUse"
+          >
+            <path d="M0 34V0H34" fill="none" stroke="#f4ffe1" opacity=".28" />
+          </pattern>
+          <pattern
+            id="water"
+            width="40"
+            height="12"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M0 4q10 -6 20 0t20 0"
+              stroke="#155854"
+              stroke-width="1"
+              fill="none"
+              opacity=".27"
+            />
+          </pattern>
+          <g id="isle">
+            <path
+              d="M-63 45Q-21 30 -10 11C-5 -8 35 -31 48 -6S111 15 135 45Z"
+              fill="#123e35"
+            />
+            <path
+              d="M-68 51Q-21 28 -14 10C-3 -16 41 -35 55 -10S118 16 142 51Z"
+              stroke="#e7ee98"
+              stroke-width="4"
+              fill="none"
+            />
+          </g>
+        </defs>
+        <path fill="#83cbbb" d="M0 0H540V285H0Z" />
+        <path fill="url(#water)" d="M0 0H540V285H0Z" />
+        <path
+          fill="#fff2be"
+          d="M104 0L64 40C87 83 244 72 180 134S240 164 264 211S449 191 430 285H0V0ZM449 0C412 45 324 23 319 77S369 164 455 154S485 205 540 192V0Z"
+        />
+        <path
+          fill="#3d8a6b"
+          d="M100 0L52 40C68 95 224 73 170 129S222 171 253 216S434 200 422 285H0V0ZM466 0C420 52 342 25 327 80S380 157 460 147S501 201 540 182V0Z"
+        />
+        <path
+          fill="#1b5546"
+          d="M0 0Q39 94 111 119T181 210Q272 219 315 285H0ZM510 0Q360 53 351 92T480 121L540 150V0Z"
+        />
+        <path fill="url(#grid)" d="M0 0H540V285H0Z" />
+        <path
+          d="M148 102C246 -4 342 164 260 163S295 273 473 108"
+          stroke="#122e2a"
+          stroke-width="2.6"
+          stroke-dasharray="6 6"
+          fill="none"
+        />
+        <g fill="#ffb248" stroke="#0e382f" stroke-width="4">
+          <circle cx="148" cy="102" r="9" />
+          <circle cx="260" cy="163" r="9" />
+          <circle cx="473" cy="108" r="9" />
+        </g>
+        <g
+          font-family="monospace"
+          font-size="14"
+          font-weight="bold"
+          fill="#fffadf"
+        >
+          <rect x="82" y="55" rx="6" width="99" height="27" fill="#113831" />
+          <text x="94" y="73">01 • Cove</text>
+          <rect x="286" y="160" rx="6" width="106" height="27" fill="#113831" />
+          <text x="296" y="178">02 • River</text>
+          <rect x="402" y="54" rx="6" width="109" height="27" fill="#113831" />
+          <text x="412" y="72">03 • Marsh</text>
+        </g>
+        <path d="M40 181l-10 36 10-7 10 7Z" fill="#fffadf" />
+        <text x="35" y="176" fill="#fffadf" font-family="system-ui">N</text>
+      </svg>
+    </template>
+  </body>
+</html>

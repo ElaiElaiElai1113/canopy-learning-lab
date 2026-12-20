@@ -8,7 +8,9 @@
     "test": "node --test",
     "start": "node server.js",
     "compare": "node compare.js",
-    "browser": "node browser-check.js"
+    "browser": "node browser-check.js",
+    "studio": "node server.js --local-model",
+    "check:model": "node check-model.js"
   },
   "engines": {
     "node": ">=20"

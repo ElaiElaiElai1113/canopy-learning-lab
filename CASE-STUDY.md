@@ -16,7 +16,43 @@ I designed and implemented course administration, connected published lessons to
 
 ## How the independent lab works
 
-The searchable material is a handful of original ecology lessons. Canopy uses PostgreSQL full-text search. No language model or embedding service runs in this example.
+There are two search paths. The field notebook uses PostgreSQL full-text search on published lessons. The studio takes an instructor-reviewed transcript through a separate, access-controlled pipeline. Both use synthetic materials. The model and demo domain are independent choices for this reconstruction.
+
+### From a transcript to a cited answer
+
+```mermaid
+flowchart TD
+    T[Transcript] --> P[Small passages]
+    P --> H{Instructor approval}
+    H -->|Pending| X[Exclude]
+    H -->|Approved| D[(PostgreSQL)]
+    U[Learner question] --> A[Apply row policies and track access]
+    D --> A
+    A --> K[Shortlist by keyword overlap]
+    K -->|No match| S[Abstain without generation]
+    K -->|Local model| V[Qwen embeddings and cosine rerank]
+    V --> G[Generate with up to two passages]
+    G --> C{Citation in range?}
+    C -->|Yes| Y[Show answer with excerpts]
+    C -->|No| F[Labeled extractive fallback]
+    K -->|Template mode| F
+```
+
+A restricted document never enters the candidate set. I shortlist up to eight passages before computing embeddings, which limits local inference work. A synonym-only match can be missed. I would measure retrieval recall against a labeled corpus before replacing this approach with a persistent vector index. The local generator returns a structured source number. The server checks the number and attaches the citation. A valid number still needs a human check for factual support. A high-scoring but irrelevant passage is a remaining risk.
+
+### From a draft to a decision
+
+The interview, advisor, writer, editor, analyst, poster designer, coach and peer assistant are eight instructions for one local model. The analyst receives rates computed from the saved counts. A writer passes a draft to an editor only after the learner chooses to continue. The poster layout is drawn by the app. The model writes copy. The speech sample is a fixture, and optional read-aloud uses a browser voice when available.
+
+In the classroom, a database policy limits lesson publication. A progress event has a unique learner and lesson key. In the community, the instructor must review an AI reply before accepting it. The server adds a visible label. On the partner board, a submission and its review come from separate demo roles.
+
+### Concurrency and operating limits
+
+The lab serializes each learner’s studio writes with a transaction-scoped advisory lock. This keeps quota admission, replay checks and the saved result consistent on a small machine. Holding a connection during model inference would limit throughput on a busy service. For higher volume I would commit a short reservation, process it in a worker, and reconcile abandoned reservations before reusing units. The current ledger measures demo units, not inference cost.
+
+Weekly check-ins store the next local Monday at 9 a.m. A UTC week key limits duplicate schedules and tasks. There is no unattended scheduler, calendar sync or actual dispatch. The delivery exercise records an inbound event, one simulated dispatch and a receipt check. Billing controls change a sandbox label. The map records the last station a learner selected. This demo does not connect an external meeting service or provide live media.
+
+### Lesson search and replay-safe notes
 
 ```mermaid
 flowchart LR

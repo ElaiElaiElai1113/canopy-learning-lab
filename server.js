@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import { platform } from "./platform.js";
 import { database } from "./database.js";
 
 async function processRequest(client, path, { q, lesson, request, body }) {
@@ -51,10 +52,13 @@ async function processRequest(client, path, { q, lesson, request, body }) {
 
 const files = new Map([
   ["/", "index.html"],
+  ["/studio", "studio.html"],
+  ["/studio.js", "studio.js"],
+  ["/studio.css", "studio.css"],
   ["/style.css", "style.css"],
   ["/app.js", "app.js"],
 ]);
-export async function start(port = 4178) {
+export async function start(port = 4178, { model = false } = {}) {
   const db = await database();
   const server = createServer(async (req, res) => {
     const reply = (code, value = {}) => {
@@ -101,10 +105,19 @@ export async function start(port = 4178) {
       // These are explicitly selectable fixtures, never an authentication mechanism.
       if (!["fern", "reed"].includes(data?.persona)) return reply(403);
       const [code, result] = await db.transaction(data.persona, (client) =>
-        processRequest(client, req.url, data),
+        req.url === "/studio/api"
+          ? platform(client, data, model)
+          : processRequest(client, req.url, data),
       );
       // Fault injection happens after COMMIT. The caller has no receipt.
-      if (code === 201 && data.loseReply === true)
+      if (
+        (code === 201 ||
+          (req.url === "/studio/api" &&
+            data.action !== "state" &&
+            code === 200 &&
+            !result.replayed)) &&
+        data.loseReply === true
+      )
         return reply(504, { uncertain: true });
       reply(code, result);
     } catch (error) {
@@ -131,8 +144,10 @@ export async function start(port = 4178) {
   };
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const app = await start();
-  console.log("Canopy is running at " + app.url);
+  const app = await start(4178, {
+    model: process.argv.includes("--local-model"),
+  });
+  console.log("Canopy is running at " + app.url + "/studio");
   const stop = () => app.close();
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);

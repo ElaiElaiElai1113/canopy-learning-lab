@@ -42,3 +42,59 @@ CREATE POLICY allowed_note ON notes FOR INSERT TO reader
   WITH CHECK (learner = current_setting('lab.learner') AND EXISTS (
     SELECT 1 FROM lessons WHERE id = notes.lesson
   ));
+
+-- The role selector is an explicit local fixture. No public authentication.
+CREATE SEQUENCE published_ids START 100000;
+GRANT USAGE ON SEQUENCE published_ids TO reader;
+GRANT INSERT (id,title,excerpt,published,track) ON lessons TO reader;
+CREATE POLICY publish ON lessons FOR INSERT TO reader WITH CHECK
+ (current_setting('lab.learner')='reed' AND published AND id>=100000);
+
+CREATE TABLE library (
+ id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ title text NOT NULL, track text CHECK (track IN ('open','field')),
+ passages text[] NOT NULL, approved boolean NOT NULL DEFAULT false
+);
+ALTER TABLE library ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT ON library TO reader;
+GRANT UPDATE(approved) ON library TO reader;
+CREATE POLICY library_trainer ON library TO reader USING (current_setting('lab.learner')='reed');
+CREATE POLICY library_learner ON library FOR SELECT TO reader USING (approved AND track='open');
+
+CREATE TABLE history (
+ id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ learner text NOT NULL DEFAULT current_setting('lab.learner'),
+ request text NOT NULL, kind text NOT NULL, input jsonb NOT NULL,
+ result jsonb NOT NULL, guard text, units integer NOT NULL DEFAULT 0,
+ created timestamptz NOT NULL DEFAULT now(),
+ UNIQUE(learner,request), UNIQUE(learner,guard)
+);
+ALTER TABLE history ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT ON history TO reader;
+CREATE POLICY private_history ON history TO reader USING (learner=current_setting('lab.learner'));
+
+CREATE TABLE board (
+ id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ author text NOT NULL DEFAULT current_setting('lab.learner'),
+ topic text NOT NULL CHECK (topic IN ('partner','forum')),
+ content text NOT NULL, decision text, response text
+);
+ALTER TABLE board ENABLE ROW LEVEL SECURITY;
+GRANT SELECT,INSERT ON board TO reader;
+GRANT UPDATE(decision,response) ON board TO reader;
+CREATE POLICY read_board ON board FOR SELECT TO reader
+ USING (author=current_setting('lab.learner') OR current_setting('lab.learner')='reed' OR topic='forum');
+CREATE POLICY post ON board FOR INSERT TO reader WITH CHECK(author=current_setting('lab.learner'));
+CREATE POLICY resolve ON board FOR UPDATE TO reader
+ USING (current_setting('lab.learner')='reed' AND author<>'reed' AND decision IS NULL)
+ WITH CHECK (current_setting('lab.learner')='reed' AND decision IN ('approved','revise','accepted'));
+
+CREATE TABLE crew (
+ learner text PRIMARY KEY DEFAULT current_setting('lab.learner'),
+ site text NOT NULL CHECK(site IN ('Cove','River','Marsh')),
+ seen timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE crew ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT, UPDATE ON crew TO reader;
+CREATE POLICY see_crew ON crew FOR SELECT TO reader USING(true);
+CREATE POLICY check_in ON crew TO reader USING(learner=current_setting('lab.learner'));

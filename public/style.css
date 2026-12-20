@@ -265,3 +265,5 @@ footer {
     font-size: 13px;
   }
 }
+
+main > a {display:block; padding:10px 20px; color:var(--ink); background:var(--paper)}

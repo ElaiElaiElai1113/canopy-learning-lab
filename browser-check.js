@@ -1,3 +1,4 @@
+import { verifyStudio } from "./studio-browser.js";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { start } from "./server.js";
@@ -45,6 +46,8 @@ try {
       );
       assert.deepEqual(errors, []);
       console.log("Verified learner switch and retry at " + width + "px");
+      await verifyStudio(page, app.url);
+      assert.deepEqual(errors, []);
       await page.close();
     } finally {
       await app.close();
