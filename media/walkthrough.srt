@@ -1,0 +1,183 @@
+1
+00:00:00,000 --> 00:00:05,000
+I built this field school to test AI decisions, access rules and recovery after failure.
+
+2
+00:00:05,000 --> 00:00:10,000
+A browser talks to Node.js and PostgreSQL. A local Qwen model generates drafts and vectors.
+
+3
+00:00:10,000 --> 00:00:15,000
+A follow-up question shapes the interview. The learner reviews the suggested goal before saving it.
+
+4
+00:00:15,000 --> 00:00:20,000
+I split meeting notes into small passages and keep each source behind a review step.
+
+5
+00:00:20,000 --> 00:00:25,000
+Before approval, the advisor finds no eligible passage. It declines to answer.
+
+6
+00:00:25,000 --> 00:00:30,000
+The source is now searchable for learners on the field track.
+
+7
+00:00:30,000 --> 00:00:35,000
+Keywords narrow the search. Local vectors rerank the passages. The API checks the citation number.
+
+8
+00:00:35,000 --> 00:00:40,000
+Fern lacks access to the field track. The restricted transcript never enters the model context.
+
+9
+00:00:40,000 --> 00:00:45,000
+Revoke approval and the next retrieval excludes the document. Prior answers remain in private history.
+
+10
+00:00:45,000 --> 00:00:50,000
+A writing assistant uses the saved goal to draft an invitation for volunteers.
+
+11
+00:00:50,000 --> 00:00:55,000
+A second assistant turns a reviewed invitation into a confirmation. Both drafts stay local.
+
+12
+00:00:55,000 --> 00:01:00,000
+Of 40 bookings, 12 people attended. The app computes the rates before the analyst suggests an experiment.
+
+13
+00:01:00,000 --> 00:01:05,000
+Code supplies both rates. Qwen chooses a follow-up. I keep the worksheet with the report.
+
+14
+00:01:05,000 --> 00:01:10,000
+I gave Qwen a saved worksheet, a missing record and a conflicting target. Code checked each answer.
+
+15
+00:01:10,000 --> 00:01:15,000
+Qwen said 60% twice. Four out of ten is 40%. The grader flagged the mismatch for review.
+
+16
+00:01:15,000 --> 00:01:20,000
+A research assistant proposes an audience and a question to validate its needs.
+
+17
+00:01:20,000 --> 00:01:25,000
+A second role turns the brief into a workshop with a skill participants can practice.
+
+18
+00:01:25,000 --> 00:01:30,000
+Choose from five channels. This SMS is a private draft. Nothing leaves the lab.
+
+19
+00:01:30,000 --> 00:01:35,000
+The confirmation assistant writes spoken directions for the workshop.
+
+20
+00:01:35,000 --> 00:01:40,000
+The designer writes poster copy. The learner can edit and save versions without losing earlier drafts.
+
+21
+00:01:40,000 --> 00:01:45,000
+The evaluator skips stage directions and checks a timed script against its target.
+
+22
+00:01:45,000 --> 00:01:50,000
+A malformed image fixture fails decoding. Canceled jobs cannot overwrite a later preview.
+
+23
+00:01:50,000 --> 00:01:55,000
+I check that a local render decodes before saving the preview. This artwork uses a canvas.
+
+24
+00:01:55,000 --> 00:02:00,000
+The app schedules a check-in in Manila time. The coach turns a blocker into a suggested action.
+
+25
+00:02:00,000 --> 00:02:05,000
+The learner confirms one action. A database constraint prevents a second weekly task.
+
+26
+00:02:05,000 --> 00:02:10,000
+I opt in and trigger a simulated reminder. Repeated requests share one weekly limit.
+
+27
+00:02:10,000 --> 00:02:15,000
+The instructor publishes a field lesson. Completing it records progress and awards points once.
+
+28
+00:02:15,000 --> 00:02:20,000
+The same classroom shows only open lessons to a basic learner. PostgreSQL also rejects a direct restricted write.
+
+29
+00:02:20,000 --> 00:02:25,000
+A learner posts a question. The instructor reviews the generated reply before accepting it.
+
+30
+00:02:25,000 --> 00:02:30,000
+Fern submits a project. Reed can approve it or ask for changes. Authors cannot approve their own work.
+
+31
+00:02:30,000 --> 00:02:35,000
+A shared map records the crew’s check-ins. Each learner can record one field mission a day.
+
+32
+00:02:35,000 --> 00:02:40,000
+I simulate a blocked player between two real browser peers. The receiver needs an explicit retry.
+
+33
+00:02:40,000 --> 00:02:45,000
+The receiver measures decoded frames, audio packets and signal level. The test uses a synthetic tone.
+
+34
+00:02:45,000 --> 00:02:50,000
+A simulated CRM event times out after delivery. The queue blocks a second dispatch.
+
+35
+00:02:50,000 --> 00:02:55,000
+Checking the receipt resolves the uncertainty without sending twice.
+
+36
+00:02:55,000 --> 00:03:00,000
+Pausing a simulated channel blocks new events and checks queued deliveries again before dispatch.
+
+37
+00:03:00,000 --> 00:03:05,000
+The response drops after the run commits. The browser retains a request ID without the prompt.
+
+38
+00:03:05,000 --> 00:03:10,000
+After reload, the API checks learner and role, then returns the original result. No extra usage.
+
+39
+00:03:10,000 --> 00:03:15,000
+I simulate a timeout after PostgreSQL commits a field note. The learner still has their text.
+
+40
+00:03:15,000 --> 00:03:20,000
+Sixteen parallel requests, two learners, one request ID. PostgreSQL stored two notes, one for each learner.
+
+41
+00:03:20,000 --> 00:03:25,000
+Two callers race for six fictional minutes. A PostgreSQL transaction admits one and denies the other.
+
+42
+00:03:25,000 --> 00:03:30,000
+A simulated final report spends four minutes. The ledger releases the remaining two.
+
+43
+00:03:30,000 --> 00:03:35,000
+Repeating a provider report returns the original receipt. No extra usage is recorded.
+
+44
+00:03:35,000 --> 00:03:40,000
+In a new round the hold expires. A late report cannot reopen it or spend released minutes.
+
+45
+00:03:40,000 --> 00:03:45,000
+The usage ledger tracks each assistant against a daily allowance. Credits and billing are simulated.
+
+46
+00:03:45,000 --> 00:03:50,000
+Inspect the code, run the tests and try the failure cases.

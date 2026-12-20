@@ -1,3 +1,4 @@
+import { judge } from "./judgment.js";
 import { isDeepStrictEqual } from "node:util";
 import { agents, passages, rank, infer } from "./inference.js";
 
@@ -47,6 +48,14 @@ export async function platform(
     const prior = await first("select * from history where request=$1", [
       request,
     ]);
+    if (action === "receipt") {
+      if (!prior || prior.kind !== "run" || prior.result.agent !== agent)
+        return message(
+          404,
+          "No matching run was found for this learner and role.",
+        );
+      return [200, { result: prior.result, replayed: true }];
+    }
     if (prior)
       return prior.kind === action && isDeepStrictEqual(input, prior.input)
         ? [200, { result: prior.result, replayed: true }]
@@ -85,8 +94,10 @@ export async function platform(
     [
       "import",
       "approve",
+      "withdraw",
       "publish",
       "review",
+      "connector",
       "receive",
       "dispatch",
       "verify",
@@ -95,7 +106,97 @@ export async function platform(
     !trainer
   )
     return denied;
+  const connected = (channel) =>
+    events.find((x) => x.kind === "connector" && x.result.channel === channel)
+      ?.result.enabled !== false;
   switch (action) {
+    case "connector":
+      if (
+        !["CRM", "Mail", "Calendar", "Chat"].includes(input.channel) ||
+        typeof input.enabled !== "boolean"
+      )
+        return invalid;
+      result = { channel: input.channel, enabled: input.enabled };
+      break;
+    case "feedback":
+      if (!events.some((e) => e.kind === "run" && e.id === id)) return denied;
+      if (!["helpful", "review"].includes(input.vote)) return invalid;
+      guard = "vote:" + id;
+      result = { id, vote: input.vote };
+      break;
+    case "preference":
+      if (typeof input.enabled !== "boolean") return invalid;
+      result = { enabled: input.enabled };
+      break;
+    case "reminder":
+      if (
+        !events.some((e) => e.kind === "schedule" && e.result.week === week) ||
+        !events.find((e) => e.kind === "preference")?.result.enabled
+      )
+        return message(409, "Schedule a check-in and enable reminders first.");
+      guard = "reminder:" + week;
+      result = { week, delivery: "simulated" };
+      break;
+    // Each round has one six-minute allocation. All mutations use the learner
+    // transaction lock above. Unique guards also protect against duplicate writes.
+    case "reserve": {
+      if (!valid(input.round, 64)) return invalid;
+      const slot = "hold:" + input.round;
+      if (
+        events.some(
+          (e) => e.kind === "reserve" && e.result.round === input.round,
+        )
+      )
+        return message(409, "This round has no unclaimed minutes.");
+      guard = slot;
+      result = { id: request, round: input.round, held: 6 };
+      break;
+    }
+    case "expire":
+    case "settle": {
+      if (!valid(id, 80)) return invalid;
+      const hold = events.find(
+        (e) => e.kind === "reserve" && e.result.id === id,
+      )?.result;
+      if (!hold) return denied;
+      const used = action === "expire" ? 0 : input.used;
+      if (!Number.isInteger(used) || used < 0 || used > hold.held)
+        return invalid;
+      const prior = events.find(
+        (e) => ["settle", "expire"].includes(e.kind) && e.result.id === id,
+      );
+      if (prior)
+        return prior.kind === action && prior.result.used === used
+          ? [200, { replayed: true, result: prior.result }]
+          : message(
+              409,
+              "Session closed. Late or conflicting report rejected.",
+            );
+      guard = "close:" + id;
+      result = {
+        id,
+        used,
+        released: hold.held - used,
+        held: hold.held,
+        round: hold.round,
+      };
+      break;
+    }
+    case "withdraw":
+      if (!validId(id)) return invalid;
+      result = await first(
+        "update library set approved=false where id=$1 and approved returning id,title",
+        [id],
+      );
+      if (!result) return duplicate;
+      break;
+    case "audit":
+      if (!trainer) return denied;
+      if (spent + 3 > limit)
+        return message(429, "Three units are required to run this evaluation.");
+      result = await judge(model);
+      units = 3;
+      break;
     case "visit":
       if (!["Cove", "Marsh", "River"].includes(input.site)) return invalid;
       result = await first(
@@ -141,6 +242,19 @@ export async function platform(
     case "run": {
       if (!Object.hasOwn(agents, agent) || typeof agent !== "string" || !typed)
         return invalid;
+      if (!trainer && ["scout", "offer", "briefing"].includes(agent))
+        return denied;
+      if (
+        agent === "outreach" &&
+        ![
+          "SMS",
+          "Email",
+          "Community",
+          "Direct message",
+          "Network post",
+        ].includes(input.channel)
+      )
+        return invalid;
       if (spent >= limit)
         return message(
           429,
@@ -155,10 +269,25 @@ export async function platform(
         );
         context = await rank(text, docs, model);
       }
+      let prompt = text;
+      if (agent === "briefing") {
+        context.worksheet = events.find((e) => e.kind === "metrics")?.result;
+        if (!context.worksheet)
+          return message(409, "Save a worksheet in Strategy first.");
+        prompt = JSON.stringify(context.worksheet);
+      }
+      if (agent === "outreach") {
+        context.channel = input.channel;
+        prompt = input.channel + ": " + text;
+      }
       const output = await infer({
         agent,
-        text,
-        profile: agent === "advisor" ? "" : profile,
+        text: prompt,
+        profile: ["advisor", "briefing", "interview", "followup"].includes(
+          agent,
+        )
+          ? ""
+          : profile,
         enabled: model,
         ...context,
       });
@@ -280,6 +409,7 @@ export async function platform(
         !typed
       )
         return invalid;
+      if (!connected(input.channel)) return denied;
       guard = "incoming:" + input.channel + ":" + input.external;
       result = {
         channel: input.channel,
@@ -294,7 +424,7 @@ export async function platform(
       const received = events.find(
         (x) => x.kind === "receive" && x.result.id === id,
       );
-      if (!received) return denied;
+      if (!received || !connected(received.result.channel)) return denied;
       const sent = events.find(
         (x) => x.kind === "dispatch" && x.result.id === id,
       );

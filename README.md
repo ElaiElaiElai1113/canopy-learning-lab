@@ -4,7 +4,17 @@ Two people ask the same question. One gets a cited answer. The other gets no sou
 
 I built this independent demo with fictional ecology lessons, people and integrations. The [engineering case study](CASE-STUDY.md) separates prior team contributions from this implementation.
 
-![Canopy field station with an estuary map, a reviewed source and a daily usage counter](studio-home.jpg)
+![Canopy field station with an estuary map and a daily usage counter](studio-home.jpg)
+
+## Watch the lab
+
+[One-minute overview](media/post.mp4) · [Full walkthrough · 3m 50s](media/walkthrough.mp4) · [46 chapters and transcript](media/README.md)
+
+The videos are silent with on-screen captions. GitHub may offer the MP4 as a download. The [short](media/post.srt) and [full](media/walkthrough.srt) subtitle files can also be imported into a video editor.
+
+**The most interesting failure is at 1m 10s.** The local model reported 60% for a visit where four out of ten people attended. The evaluation compared the actual counts, the proposed decision and the source. The incorrect answer is visible alongside the check that caught it.
+
+![Canopy holds an incorrect model verdict for review](media/model-review.jpg)
 
 ## Run it
 
@@ -37,6 +47,19 @@ Open [the studio](http://127.0.0.1:4178/studio). A fresh PostgreSQL cluster runs
 
 ![A local Qwen response cites a reviewed field briefing. The source excerpts remain visible for comparison.](source-review.jpg)
 
+### Stress the AI workflow
+
+| Studio view | Try it as Reed | Evidence |
+| --- | --- | --- |
+| Model checks | Run the three worksheets. Switch to local model mode for genuine inference. | [Independent grader](judgment.js) and [recorded evaluation](CASE-STUDY.md#when-the-model-gets-the-numbers-wrong) |
+| Specialists | Calculate rates in Strategy, then draft a field report. Try five outreach formats. | [Role prompts, local fallback and computed rates](inference.js) |
+| Run recovery | Drop a reply, reload, switch to Fern, then return to Reed and check the receipt. | [Browser path](public/studio.js) and [API assertions](evidence.test.js) |
+| Voice ledger | Race two sessions, settle and replay. Start another round, expire the hold and submit a late report. | [PostgreSQL transaction path](platform.js) and [race tests](evidence.test.js) |
+| Image jobs | Cancel a delayed print or reject malformed bytes. Keep a valid revision. | [Browser renderer](public/media.js) with session-only artwork |
+| Media room | Connect, retry playback and inspect packet counts, decoded video and audio levels. | [WebRTC loopback](public/media.js) and [Chrome checks](studio-browser.js) |
+
+The fourteen assistant roles use one optional local model. The three-case evaluation is separate. Template mode runs fixed examples to exercise the grader. CI uses this mode. An evaluation consumes three fictional units. Restart the local server to create a fresh temporary database.
+
 ### Try the [field notebook](http://127.0.0.1:4178/)
 
 1. Search for **mangrove** as Fern. Switch to Reed. The same term now returns two published lessons. Neither learner can see the unpublished one.
@@ -58,4 +81,4 @@ Open [the studio](http://127.0.0.1:4178/studio). A fresh PostgreSQL cluster runs
 
 ## Scope
 
-This is a single-machine lab. Anyone using it can select either fictional learner. The selector is a test fixture. A deployed service would have to derive the learner from a verified session, enforce enrollment changes and protect request history across reloads. Keep the demo on localhost and use fictional text. Closing the tab clears pending request IDs. Stopping the server clears the database.
+This is a single-machine lab. Anyone using it can select either fictional learner. The selector is a test fixture. A deployed service would have to derive the learner from a verified session, enforce enrollment changes and protect request history across reloads. Keep the demo on localhost and use fictional text. The notebook retains pending saves in memory. The studio stores unresolved run IDs in local browser storage by learner and role. Stopping the server clears the database. A receipt from a previous database cannot restore a deleted run.

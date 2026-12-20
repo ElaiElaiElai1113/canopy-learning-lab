@@ -586,3 +586,80 @@ details p {
   border-radius: 16px;
   margin-bottom: 16px;
 }
+.verdict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 26px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+}
+.verdict h2 {
+  margin: 12px 0 0;
+  font-size: 40px;
+}
+.verdict button {
+  background: var(--leaf);
+  color: var(--ink);
+}
+.verdict .muted {
+  color: var(--soft);
+}
+.tiles > .panel {
+  margin: 0;
+  padding: 20px;
+}
+.tiles > .panel h2 {
+  font-size: 26px;
+}
+.pass,
+.flag {
+  font-size: 14px;
+}
+.flag {
+  color: #8a3618;
+}
+.minutes {
+  display: flex;
+  gap: 6px;
+}
+.minutes i {
+  height: 48px;
+  flex: 1;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.minutes .held {
+  background: var(--orange);
+}
+.minutes .spent {
+  background: var(--brand);
+}
+.minutes .released {
+  background: var(--leaf);
+}
+#receiver,
+#print,
+#prints canvas {
+  width: 100%;
+  border-radius: 12px;
+  background: var(--ink);
+  aspect-ratio: 40/21;
+  object-fit: cover;
+}
+#prints {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#prints canvas {
+  width: 30%;
+}
+.grid > div {
+  min-width: 0;
+}

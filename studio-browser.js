@@ -95,3 +95,131 @@ export async function verifyStudio(page, url) {
     );
   }
 }
+
+export async function verifyEvidence(page, url) {
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const see = (s) => page.getByText(s, { exact: true }).first().waitFor();
+  const open = async (name) => {
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name, exact: true })
+      .click();
+    await page.locator("h1").filter({ hasText: name }).waitFor();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      page.viewportSize().width,
+      name,
+    );
+  };
+  await page.goto(url + "/studio");
+  await open("Model checks");
+  await click("Run three cases");
+  await see("3 / 3 passed");
+  await see("Review the conflicting target");
+  await open("Specialists");
+  await click("Draft field report");
+  await see("Saved attendance · 30%");
+  await open("Run recovery");
+  const privateText = "Review the sand survey";
+  await page.locator("#text").fill(privateText);
+  await click("Run and drop reply");
+  await see("Confirmation missing");
+  assert.ok(
+    !JSON.stringify(await page.evaluate(() => ({ ...localStorage }))).includes(
+      privateText,
+    ),
+  );
+  await page.reload();
+  await see("Confirmation missing");
+  await page.locator("#persona").selectOption("fern");
+  await see("No unresolved runs");
+  await page.locator("#persona").selectOption("reed");
+  await click("Check receipt");
+  await see("Recovered without dispatch");
+  assert.equal(
+    await page.evaluate(
+      () =>
+        Object.keys(localStorage).filter((k) => k.startsWith("canopy:run:"))
+          .length,
+    ),
+    0,
+  );
+  // Simulate a browser storage failure and check the real HTTP boundary.
+  let sent = 0;
+  const track = (req) => {
+    if (
+      req.url().endsWith("/studio/api") &&
+      req.postDataJSON().action === "run"
+    )
+      sent++;
+  };
+  page.on("request", track);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage full", "QuotaExceededError");
+    };
+  });
+  await click("Run and drop reply");
+  await page.getByRole("alert").waitFor();
+  assert.equal(sent, 0);
+  page.off("request", track);
+  await page.reload();
+  await open("Voice ledger");
+  await click("Race two sessions");
+  await see("1 accepted · 1 denied");
+  await click("Settle four minutes");
+  await click("Repeat report");
+  await see("Duplicate ignored");
+  await click("Race two sessions");
+  await click("Expire hold");
+  await click("Send late report");
+  await see("Late report rejected");
+  await open("Image jobs");
+  await click("Render preview");
+  await click("Cancel job");
+  await see("Canceled");
+  await page.locator("#fixture").selectOption("late");
+  await click("Render preview");
+  await page.locator("#fixture").selectOption("malformed");
+  await click("Render preview");
+  await see("Invalid image rejected");
+  await page.locator("#fixture").selectOption("ok");
+  await click("Render preview");
+  await see("Ready for review");
+  await click("Keep revision");
+  await see("Revision 1 saved");
+  await page.waitForTimeout(2700);
+  await see("Revision 1 saved");
+  assert.equal(
+    await page.locator("#prints").evaluate((el) => {
+      const frame = el.firstElementChild;
+      return (
+        frame.width > 0 &&
+        (frame.tagName === "IMG"
+          ? frame.naturalWidth > 0
+          : frame.getContext("2d").getImageData(0, 0, 1, 1).data[3] === 255)
+      );
+    }),
+    true,
+    "a decoded copy should remain visible",
+  );
+  await open("Media room");
+  await click("Connect peers");
+  await see("Playback held");
+  await click("Retry playback");
+  await page
+    .getByText("Receiving audio and video", { exact: true })
+    .waitFor({ timeout: 12000 });
+  await click("Leave room");
+  await see("Room closed");
+  assert.equal(
+    await page.locator("#receiver").evaluate((v) => v.srcObject),
+    null,
+  );
+  await click("Connect peers");
+  await open("Image jobs");
+  await see("No render yet");
+  await open("Media room");
+  await see("Room offline");
+}

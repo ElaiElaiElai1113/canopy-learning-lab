@@ -1,3 +1,5 @@
+import { mountMedia } from "./media.js";
+import { menuExtras, evidencePages } from "./evidence.js";
 const $ = (s) => document.querySelector(s);
 const content = $("#content"),
   feedback = $("#feedback"),
@@ -59,8 +61,14 @@ const menu = {
     "Operations",
     "Inspect the usage ledger, membership state and recent activity. Credits are simulated.",
   ],
+  ...menuExtras,
 };
-const sections = { 1: "AI workspace", 7: "Field school", 11: "Operations" };
+const sections = {
+  14: "Engineering lab",
+  1: "AI workspace",
+  7: "Field school",
+  11: "Operations",
+};
 const art = $("#art").innerHTML;
 const esc = (s) =>
   String(s ?? "")
@@ -180,6 +188,20 @@ function home() {
     ["library", "Review knowledge", "Decide which passages are eligible."],
     ["ask", "Inspect an answer", "Trace a response back to its source."],
     ["agents", "Brief two agents", "Turn a brief into a reviewed draft."],
+    ["checks", "Test a model", "Catch invented facts and conflicting targets."],
+    ["voice", "Race two sessions", "Watch the usage ledger close once."],
+    [
+      "specialists",
+      "Design a workshop",
+      "Draft a report against saved counts.",
+    ],
+    ["recovery", "Recover an AI run", "Look up a lost reply after a reload."],
+    ["images", "Review a print", "Cancel, reject or accept a render."],
+    [
+      "room",
+      "Check live media",
+      "Verify packets, playback and decoded frames.",
+    ],
     ["class", "Publish a lesson", "Compare two learners’ access."],
     [
       "automation",
@@ -219,14 +241,26 @@ function profile() {
   return grid(
     panel(
       "Welcome interview",
-      area("text", "What would you like to learn?", draft?.prompt || intro, 4) +
+      area(
+        "text",
+        "What would you like to learn?",
+        latest("followup")?.prompt || draft?.prompt || intro,
+        4,
+      ) +
         group(
           controls("interview", "Suggest a profile"),
           btn("Use sample dictation", "sample", true),
+          controls("followup", "Ask a follow-up"),
         ) +
         note(
           "Sample dictation uses fictional text. Your microphone stays off.",
-        ),
+        ) +
+        (latest("followup")
+          ? box(
+              "Follow-up · " + latest("followup").engine,
+              latest("followup").body,
+            )
+          : ""),
     ),
     panel(
       "Review your profile",
@@ -269,7 +303,12 @@ function library() {
                   .map((s, i) => box("Passage " + (i + 1), s))
                   .join("") +
                 (d.approved
-                  ? link("Ask Canopy", "ask")
+                  ? group(
+                      link("Ask Canopy", "ask"),
+                      trainer()
+                        ? btn("Withdraw source", "withdraw:" + d.id, true)
+                        : "",
+                    )
                   : btn("Approve source", "approve:" + d.id)) +
                 "</div>",
             )
@@ -280,6 +319,17 @@ function library() {
       true,
     ),
   );
+}
+function vote() {
+  const event = runs("advisor")[0];
+  if (!event) return "";
+  const receipt = events("feedback").find((e) => e.result.id === event.id);
+  return receipt
+    ? tag("Feedback · " + receipt.result.vote)
+    : group(
+        btn("Helpful", "helpful:" + event.id, true),
+        btn("Flag for review", "review:" + event.id, true),
+      );
 }
 function ask() {
   const r = latest("advisor");
@@ -311,7 +361,8 @@ function ask() {
                 ),
               )
               .join("") +
-            (r.sources.length ? reader("advisor") : "")
+            (r.sources.length ? reader("advisor") : "") +
+            vote()
         : note("The answer and supporting passages will appear here."),
       true,
     ),
@@ -474,7 +525,23 @@ function coach() {
           r?.prompt ||
             "I have observations from three sites but no consistent way to compare them.",
         ) +
-        controls("coach", "Ask the coach"),
+        controls("coach", "Ask the coach") +
+        (s
+          ? group(
+              btn(
+                last("preference")?.enabled
+                  ? "Disable reminders"
+                  : "Enable reminders",
+                "preference",
+                true,
+              ),
+              events("reminder").some((e) => e.result.week === state.week)
+                ? tag("Reminder simulated")
+                : last("preference")?.enabled
+                  ? btn("Simulate reminder", "reminder")
+                  : "",
+            )
+          : ""),
     ),
     panel(
       "Your next action",
@@ -638,7 +705,23 @@ function automation() {
               "Confirm the Saturday survey for our new volunteer.",
             ) +
             btn("Receive event", "receive") +
-            note("Replay the same event ID to test duplicate handling.")
+            note("Replay the same event ID to test duplicate handling.") +
+            details(
+              "Connector permissions",
+              "Pause a channel to block new intake and queued delivery.",
+            ) +
+            group(
+              ...["CRM", "Mail", "Calendar", "Chat"].map((c) =>
+                btn(
+                  (events("connector").find((e) => e.result.channel === c)
+                    ?.result.enabled === false
+                    ? "Resume "
+                    : "Pause ") + c,
+                  "connector:" + c,
+                  true,
+                ),
+              ),
+            )
         : note("Instructor access required."),
     ),
     panel(
@@ -734,7 +817,7 @@ function operations() {
         state.spent +
         '"></progress>' +
         note(
-          "Each completed agent run uses one demo unit. Unsupported questions use none. Resets at midnight UTC.",
+          "Each completed agent run uses one demo unit. A model check uses three. Unsupported questions use none. Resets at midnight UTC.",
         ) +
         events("run")
           .slice(0, 5)
@@ -772,7 +855,43 @@ function operations() {
       ),
   );
 }
+let media, restored, ledgerStatus;
+const storageKey = (agent) => "canopy:run:" + person + ":" + agent;
+function unresolved() {
+  const keys = [];
+  try {
+    const prefix = storageKey("");
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(prefix) && /^[a-z]+$/.test(key.slice(prefix.length)))
+        keys.push(key.slice(prefix.length));
+    }
+  } catch {}
+  return keys;
+}
 const pages = {
+  ...evidencePages({
+    panel,
+    btn,
+    note,
+    box,
+    esc,
+    tag,
+    group,
+    grid,
+    area,
+    select,
+    stat,
+    link,
+    latest,
+    last,
+    events,
+    trainer,
+    engine,
+    details,
+    unresolved,
+    recovered: () => restored,
+    ledgerMessage: () => ledgerStatus,
+  }),
   home,
   profile,
   library,
@@ -802,6 +921,7 @@ $("nav").innerHTML = Object.entries(menu)
   )
   .join("");
 function draw() {
+  media?.stop();
   const [title, description] = menu[active];
   document.title = title + " · Canopy";
   $("#mode").textContent = state.model ? "Local AI enabled" : "Template mode";
@@ -812,6 +932,13 @@ function draw() {
     description +
     "</p></div></div>" +
     pages[active]();
+  media = mountMedia(content, { stat, btn });
+  if (unresolved().length && active !== "recovery") {
+    content.insertAdjacentHTML(
+      "afterbegin",
+      group(link("Check unresolved run", "recovery")),
+    );
+  }
 }
 function route() {
   active = Object.hasOwn(pages, location.hash.slice(1))
@@ -839,6 +966,21 @@ function command(job) {
     track = value("track");
   const id = Number(key);
   switch (action) {
+    case "review":
+    case "helpful":
+      return { action: "feedback", id, vote: action };
+    case "reminder":
+      return { action };
+    case "preference":
+      return { action, enabled: !last("preference")?.enabled };
+    case "connector":
+      return {
+        action,
+        channel: key,
+        enabled:
+          events("connector").find((e) => e.result.channel === key)?.result
+            .enabled === false,
+      };
     case "sample":
       $("#text").value = intro;
       return;
@@ -879,6 +1021,7 @@ function command(job) {
       };
     case "complete":
     case "finish":
+    case "withdraw":
     case "approve":
       return { action, id };
     case "question":
@@ -899,6 +1042,16 @@ function command(job) {
         agent: "student",
         text: state.board.find((x) => x.id === id).content,
       };
+    case "drop":
+      return { action: "run", agent: "writer", text, loseReply: true };
+    case "race":
+    case "repeat":
+    case "settle":
+    case "expire":
+    case "audit":
+      return { action };
+    case "receipt":
+      return { action, agent: key };
     case "ai": {
       const m = last("metrics");
       const prompt =
@@ -907,7 +1060,12 @@ function command(job) {
           : key === "editor"
             ? value("copy")
             : text;
-      return { action: "run", agent: key, text: prompt };
+      return {
+        action: "run",
+        agent: key,
+        text: prompt,
+        ...(key === "outreach" ? { channel: value("channel") } : {}),
+      };
     }
     case "evaluate":
       return { action, text: value("script") };
@@ -963,8 +1121,93 @@ async function call(payload) {
   });
   const data = await response.json();
   if (!response.ok)
-    throw new Error(data.error || "Could not confirm this action. Try again.");
+    throw Object.assign(
+      new Error(data.error || "Could not confirm this action. Try again."),
+      { code: response.status, uncertain: data.uncertain },
+    );
   return data;
+}
+function release(key, id) {
+  if (localStorage.getItem(key) === id) localStorage.removeItem(key);
+  if (localStorage.getItem(key) === id)
+    throw Error("Could not clear this receipt. Check browser storage.");
+}
+async function runOnce(payload, request) {
+  const key = storageKey(payload.agent);
+  if (localStorage.getItem(key))
+    throw Error(
+      "Check the unresolved run in Run recovery before dispatching again.",
+    );
+  localStorage.setItem(key, request);
+  if (localStorage.getItem(key) !== request)
+    throw Error("Cannot verify local storage. Dispatch stopped.");
+  restored = null;
+  try {
+    await call({ ...payload, request });
+  } catch (err) {
+    if (err.code >= 400 && err.code < 500) {
+      release(key, request);
+      throw err;
+    }
+    if (err.uncertain && payload.loseReply) return;
+    throw Error("Uncertain response. Check Run recovery before sending again.");
+  }
+  release(key, request);
+}
+async function dispatch(payload, request) {
+  const { action, agent } = payload;
+  if (action === "run") return runOnce(payload, request);
+  if (action === "receipt") {
+    const key = storageKey(agent);
+    const id = localStorage.getItem(key);
+    if (!id) throw Error("No pending receipt.");
+    try {
+      restored = (await call({ action, agent, request: id })).result;
+    } catch (e) {
+      if (e.code !== 404) throw e;
+      restored = null;
+      release(key, id);
+      throw Error(
+        "No saved receipt in this lab. No run was sent. Refresh before starting a new one.",
+      );
+    }
+    release(key, id);
+    return;
+  }
+  if (action === "race") {
+    const reserve = async () =>
+      call({ action: "reserve", round: request, request: crypto.randomUUID() });
+    const results = await Promise.allSettled([reserve(), reserve()]);
+    if (
+      results.filter((r) => r.status === "fulfilled").length !== 1 ||
+      results.filter((r) => r.reason?.code === 409).length !== 1
+    )
+      throw Error("Unexpected race result. Reload to inspect the ledger.");
+    ledgerStatus = "1 accepted · 1 denied";
+    return;
+  }
+  if (["settle", "repeat", "expire"].includes(action)) {
+    const id = last("reserve").id;
+    try {
+      const reply = await call({
+        action: action === "expire" ? "expire" : "settle",
+        id,
+        used: 4,
+        request,
+      });
+      ledgerStatus = reply.replayed
+        ? "Duplicate ignored"
+        : action === "expire"
+          ? "Hold expired"
+          : "Report settled";
+    } catch (err) {
+      if (err.code !== 409 || action !== "repeat" || last("expire")?.id !== id)
+        throw err;
+      ledgerStatus = "Late report rejected";
+    }
+    return;
+  }
+  return call({ ...payload, request });
 }
 async function sync(payload) {
   if (busy) return;
@@ -983,13 +1226,22 @@ async function sync(payload) {
       const fingerprint = JSON.stringify([person, payload]);
       if (pending?.fingerprint !== fingerprint)
         pending = { fingerprint, request: crypto.randomUUID() };
-      await call({ ...payload, request: pending.request });
+      await dispatch(payload, pending.request);
     }
     state = await call({ action: "state" });
     pending = null;
     draw();
     report("");
   } catch (err) {
+    if (
+      payload?.action === "run" &&
+      unresolved().length &&
+      active !== "recovery"
+    )
+      content.insertAdjacentHTML(
+        "afterbegin",
+        group(link("Check unresolved run", "recovery")),
+      );
     report(
       err instanceof TypeError
         ? "Connection interrupted. Retry with your edits intact."
@@ -1007,6 +1259,10 @@ async function sync(payload) {
 window.onhashchange = route;
 persona.onchange = () => {
   window.speechSynthesis?.cancel();
+  media?.stop();
+  restored = null;
+  ledgerStatus = null;
+  pending = null;
   person = persona.value;
   state = null;
   content.replaceChildren();
@@ -1016,6 +1272,7 @@ $("#workspace").onclick = (e) => {
   const job = e.target.closest("button")?.dataset.job;
   if (!job || busy) return;
   if (job === "refresh") return sync();
+  if (media) return media.run(job);
   const payload = command(job);
   if (payload) sync(payload);
 };

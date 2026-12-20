@@ -54,6 +54,8 @@ const files = new Map([
   ["/", "index.html"],
   ["/studio", "studio.html"],
   ["/studio.js", "studio.js"],
+  ["/evidence.js", "evidence.js"],
+  ["/media.js", "media.js"],
   ["/studio.css", "studio.css"],
   ["/style.css", "style.css"],
   ["/app.js", "app.js"],

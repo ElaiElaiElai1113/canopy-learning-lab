@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:05,000
+I built this field school to test AI decisions, access rules and recovery after failure.
+
+2
+00:00:05,000 --> 00:00:10,000
+A follow-up question shapes the interview. The learner reviews the suggested goal before saving it.
+
+3
+00:00:10,000 --> 00:00:15,000
+Keywords narrow the search. Local vectors rerank the passages. The API checks the citation number.
+
+4
+00:00:15,000 --> 00:00:20,000
+Fern lacks access to the field track. The restricted transcript never enters the model context.
+
+5
+00:00:20,000 --> 00:00:25,000
+Qwen said 60% twice. Four out of ten is 40%. The grader flagged the mismatch for review.
+
+6
+00:00:25,000 --> 00:00:30,000
+Code supplies both rates. Qwen chooses a follow-up. I keep the worksheet with the report.
+
+7
+00:00:30,000 --> 00:00:35,000
+The learner confirms one action. A database constraint prevents a second weekly task.
+
+8
+00:00:35,000 --> 00:00:40,000
+The receiver measures decoded frames, audio packets and signal level. The test uses a synthetic tone.
+
+9
+00:00:40,000 --> 00:00:45,000
+After reload, the API checks learner and role, then returns the original result. No extra usage.
+
+10
+00:00:45,000 --> 00:00:50,000
+Two callers race for six fictional minutes. A PostgreSQL transaction admits one and denies the other.
+
+11
+00:00:50,000 --> 00:00:55,000
+Repeating a provider report returns the original receipt. No extra usage is recorded.
+
+12
+00:00:55,000 --> 00:01:00,000
+Inspect the code, run the tests and try the failure cases.

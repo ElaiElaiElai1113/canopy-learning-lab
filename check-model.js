@@ -1,6 +1,7 @@
 // Optional local integration run. The normal suite never calls a model.
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
+import { agents } from "./inference.js";
 import { start } from "./server.js";
 const app = await start(0, { model: true });
 async function act(action, data, persona = "reed") {
@@ -37,6 +38,36 @@ try {
   );
   assert.match(response.body, /\[[12]\]$/);
   assert.equal((await act("run", q, "fern")).engine, "Abstained");
+  await act("metrics", { visits: 160, bookings: 40, attended: 12 });
+  for (const agent of Object.keys(agents).filter((k) => k !== "advisor")) {
+    const r = await act("run", {
+      agent,
+      text: "Teach a survey crew to measure the tide at 8am on Saturday.",
+      channel: "SMS",
+    });
+    assert.equal(
+      r.engine,
+      "Qwen 2.5 · 3B",
+      agent + " requires actual local inference",
+    );
+    assert.ok(r.body.trim());
+    if (agent === "briefing")
+      assert.match(r.body, /Booking 25% · Attendance 30%/);
+  }
+  const audit = await act("audit", {});
+  assert.ok(
+    audit.cases.every((c) => c.answer && typeof c.answer.decision === "string"),
+    "A worksheet received no structured answer",
+  );
+  console.log("Local role count", Object.keys(agents).length);
+  console.table(
+    audit.cases.map((c) => ({
+      expected: c.expected,
+      proposed: c.decision,
+      ...c.checks,
+      pass: c.pass,
+    })),
+  );
   console.log(
     "Verified local generation, vector ranking, citation bounds and learner separation.",
   );

@@ -1,6 +1,6 @@
 // Explicitly opt in to a locally installed, fixed model. No remote provider.
 const model = "qwen2.5:3b";
-async function local(path, payload) {
+export async function local(path, payload) {
   const r = await fetch("http://127.0.0.1:11434/api/" + path, {
     method: "POST",
     redirect: "error",
@@ -12,6 +12,18 @@ async function local(path, payload) {
   return r.json();
 }
 export const agents = {
+  scout:
+    "Identify one audience for this field workshop and one question to validate their needs. Label the audience as a hypothesis.",
+  offer:
+    "Propose a field workshop, the skill practiced and one observable success criterion.",
+  outreach:
+    "Draft one short invitation for the supplied channel. Preserve the time and venue. Do not send.",
+  script:
+    "Write a spoken confirmation for a field workshop. Use only supplied facts and finish with a next step.",
+  briefing:
+    "Select one follow-up for the saved attendance worksheet. Choose survey, reminder, or compare.",
+  followup:
+    "Ask exactly one short follow-up question about the learner's goal. Do not infer personal facts.",
   interview:
     "Propose a short learner profile and one editable first step. Never invent a name.",
   advisor:
@@ -116,6 +128,17 @@ export async function rank(query, docs, enabled) {
 function fallback(agent, text, sources, profile) {
   const topic = text.slice(0, 90);
   return {
+    scout:
+      "Hypothesis: first-time volunteers. Ask which part of the field visit feels unfamiliar. " +
+      topic,
+    offer:
+      "Workshop: " +
+      topic +
+      ". Practice one observation and compare two field notes.",
+    outreach: "Join the field team. " + topic + " Reply to confirm.",
+    script:
+      "Your field visit is coming up. " + topic + " Please confirm your place.",
+    followup: "What would a successful first field visit look like for you?",
     interview:
       "My goal is to " +
       topic.replace(/^I want to /i, "") +
@@ -146,6 +169,26 @@ export function grounded(raw, sources) {
     throw new Error("Unverified source");
   return answer.trim() + " [" + source + "]";
 }
+const followups = {
+  survey: "Ask volunteers what made attending difficult.",
+  reminder: "Test a reminder before the next field session.",
+  compare: "Compare another session before drawing conclusions.",
+};
+export function buildBriefing(worksheet, action) {
+  const show = (n) => (n === null ? "unknown" : n + "%");
+  const next = Object.hasOwn(followups, action)
+    ? followups[action]
+    : followups.compare;
+  return (
+    "Booking " +
+    show(worksheet.bookingRate) +
+    " · Attendance " +
+    show(worksheet.attendance) +
+    ". " +
+    next
+  );
+}
+
 export async function infer({
   agent,
   text,
@@ -153,6 +196,39 @@ export async function infer({
   profile = "",
   enabled,
 }) {
+  if (agent === "briefing") {
+    const worksheet = JSON.parse(text);
+    let action = "compare",
+      engine = "Offline template";
+    if (enabled) {
+      try {
+        const { response } = await local("generate", {
+          stream: false,
+          prompt: text,
+          system: agents.briefing,
+          format: {
+            type: "object",
+            properties: {
+              next: { type: "string", enum: Object.keys(followups) },
+            },
+            required: ["next"],
+          },
+          options: { temperature: 0, num_predict: 50, num_ctx: 2048 },
+        });
+        const suggestion = JSON.parse(response).next;
+        if (
+          typeof suggestion !== "string" ||
+          !Object.hasOwn(followups, suggestion)
+        )
+          throw Error("Invalid follow-up");
+        action = suggestion;
+        engine = "Qwen 2.5 · 3B";
+      } catch {
+        engine = "Template fallback";
+      }
+    }
+    return { body: buildBriefing(worksheet, action), engine, units: 1 };
+  }
   if (agent === "advisor" && !sources.length)
     return {
       body: "No reviewed source matches that question.",
