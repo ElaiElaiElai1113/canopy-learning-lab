@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Canopy · Field notebook</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script defer src="/app.js"></script>
+  <main>
+    <header>
+      <div>
+        <span class="eyebrow"
+          >✳ &nbsp; Canopy &nbsp; / &nbsp; Field school</span
+        >
+        <h1>Field notebook</h1>
+      </div>
+      <svg aria-hidden="true" viewBox="0 0 466 150" fill="none">
+        <defs>
+          <g id="tree">
+            <path
+              d="M0 136Q-1 94 -19 78M0 135Q6 93 28 79M-3 108Q-8 129 -28 138M1 115Q10 131 28 137M2 104L14 66"
+              stroke="currentColor"
+              stroke-width="4"
+            />
+            <path
+              d="M-41 83Q-60 74 -44 61Q-49 40 -26 43Q-10 17 9 38Q35 31 36 51Q64 55 49 75Q39 88 13 82Q0 96 -41 83"
+              fill="currentColor"
+            />
+          </g>
+        </defs>
+        <circle cx="218" cy="74" r="52" fill="#ffbd69" />
+        <path fill="#549985" d="M0 134Q94 48 146 96T283 76T468 64V150H0" />
+        <path fill="#a8dacf" d="M0 139Q88 95 205 109T466 99V150H0Z" />
+        <path
+          stroke="#fff2c9"
+          stroke-width="3"
+          d="M149 117h78m-40 10h93m-139 11h73m38 5h54"
+        />
+        <g color="#276354">
+          <use href="#tree" transform="translate(111 44) scale(.58)" />
+          <use href="#tree" transform="translate(322 12) scale(.8)" />
+        </g>
+        <g color="#0c3931">
+          <use href="#tree" transform="translate(44 -16) scale(1.2)" />
+          <use href="#tree" transform="translate(387 -51) scale(1.42)" />
+          <use href="#tree" transform="translate(460 -14) scale(1.15)" />
+        </g>
+        <path
+          d="M164 49l11 5 11-9m21 16 9 4 8-7m-78-28 7 3 6-5"
+          stroke="#122f29"
+          stroke-width="3"
+        />
+      </svg>
+    </header>
+    <div class="bar">
+      <span class="eyebrow">Demo learner</span>
+      <div role="group" aria-label="Demo learner">
+        <button data-name="fern" aria-pressed="true">Fern · Basics</button
+        ><button data-name="reed" aria-pressed="false">Reed · Field</button>
+      </div>
+    </div>
+    <div class="columns">
+      <section>
+        <h2>Find a source</h2>
+        <form id="search">
+          <input
+            type="search"
+            aria-label="Search lessons"
+            maxlength="80"
+            value="mangrove"
+            required
+          /><button>Search</button>
+        </form>
+        <p id="count" role="status"></p>
+        <div id="sources"></div>
+      </section>
+      <section>
+        <h2>Save a field note</h2>
+        <form id="save">
+          <label for="note" id="citation">Select a lesson first</label>
+          <textarea
+            id="note"
+            maxlength="240"
+            rows="2"
+            required
+            placeholder="What did you notice?"
+          ></textarea>
+          <label class="switch"
+            ><input type="checkbox" id="drop" /> Simulate a lost
+            confirmation</label
+          >
+          <button id="submit">Save note</button>
+        </form>
+        <p id="receipt" role="status"></p>
+        <details>
+          <summary id="total">Saved notes</summary>
+          <ul id="history"></ul>
+        </details>
+      </section>
+    </div>
+    <footer>
+      Original demo · Fictional lessons and learners
+      <span>Local PostgreSQL</span>
+    </footer>
+  </main>
+</html>

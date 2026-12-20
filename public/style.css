@@ -1,0 +1,267 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #103e35;
+  --line: #c9d6cc;
+  --muted: #47665e;
+  --paper: #fffef8;
+  --forest: #155348;
+}
+body {
+  margin: 0;
+  background: #e5eee6;
+  color: var(--ink);
+  font:
+    18px/1.42 system-ui,
+    sans-serif;
+}
+main {
+  width: min(1100px, 94%);
+  margin: 28px auto;
+}
+header,
+.bar,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  background: #103e35;
+  color: #fff9df;
+  border-radius: 22px 22px 0 0;
+  overflow: hidden;
+  position: relative;
+}
+header div {
+  padding: 26px 36px;
+  z-index: 1;
+}
+svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+}
+h1,
+h2 {
+  font:
+    normal 58px/1.1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 6px 0 0;
+}
+h2 {
+  font-size: 36px;
+  margin: 0 0 20px;
+}
+.eyebrow,
+footer,
+#count,
+#citation,
+summary {
+  font:
+    600 14px/1.45 system-ui,
+    sans-serif;
+  letter-spacing: 0.045em;
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+header .eyebrow {
+  color: #c2efd2;
+}
+.bar {
+  background: #d4e5d6;
+  padding: 13px 34px;
+  flex-wrap: wrap;
+}
+.bar div {
+  display: flex;
+  gap: 4px;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  border: 1px solid #91a99d;
+  border-radius: 9px;
+  color: inherit;
+  background: white;
+  padding: 10px 15px;
+  min-width: 0;
+}
+button {
+  background: var(--forest);
+  color: white;
+  border-color: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  filter: brightness(0.89);
+}
+button:disabled {
+  opacity: 0.58;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid #c76911;
+  outline-offset: 3px;
+}
+.bar button {
+  font-size: 16px;
+}
+button[aria-pressed="false"] {
+  background: transparent;
+  color: var(--ink);
+  border-color: #95b2a6;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--paper);
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 12px 30px #103e3509;
+}
+section {
+  padding: 30px 36px;
+  min-width: 0;
+}
+section + section {
+  border-left: 1px solid var(--line);
+}
+#search {
+  display: flex;
+  gap: 9px;
+}
+#search input {
+  flex: 1;
+}
+#count,
+#citation,
+footer {
+  color: var(--muted);
+}
+#sources {
+  display: grid;
+  gap: 12px;
+}
+#sources button {
+  background: var(--paper);
+  white-space: normal;
+  text-align: left;
+  color: var(--ink);
+  font-weight: 400;
+  border-color: var(--line);
+  padding: 15px;
+  font-size: 17px;
+}
+#sources button[aria-pressed="true"] {
+  background: #e8f5e5;
+  border-color: var(--forest);
+  box-shadow: inset 4px 0 var(--forest);
+}
+#sources strong {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 5px;
+}
+#citation {
+  display: block;
+}
+textarea {
+  resize: vertical;
+  width: 100%;
+  margin-top: 9px;
+}
+.switch {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 16px;
+  min-height: 44px;
+}
+.switch input {
+  accent-color: var(--forest);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+#submit {
+  width: 100%;
+  margin-top: 10px;
+}
+#receipt {
+  font-size: 16px;
+  min-height: 24px;
+  font-weight: 600;
+}
+#receipt[data-error="true"] {
+  color: #934109;
+}
+details {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  overflow-wrap: anywhere;
+}
+summary {
+  cursor: pointer;
+  font-size: 16px;
+}
+footer {
+  padding: 17px 6px;
+  flex-wrap: wrap;
+  letter-spacing: 0;
+}
+@media (max-width: 910px) {
+  svg {
+    height: auto;
+    width: 43%;
+  }
+  section {
+    padding: 22px;
+  }
+  .bar {
+    padding: 14px 22px;
+  }
+}
+@media (max-width: 730px) {
+  main {
+    margin: 12px auto;
+  }
+  header div {
+    padding: 22px 18px 60px;
+  }
+  svg {
+    width: 225px;
+  }
+  h1 {
+    font-size: 40px;
+  }
+  h2 {
+    font-size: 30px;
+  }
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  section + section {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .bar,
+  section {
+    padding: 18px;
+  }
+  .bar button {
+    padding: 10px;
+    font-size: 15px;
+  }
+  footer {
+    font-size: 13px;
+  }
+}
