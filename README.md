@@ -2,7 +2,7 @@
 
 Two people ask the same question. One gets a cited answer. The other gets no source text. Canopy demonstrates how access, review, retrieval and AI generation work together. It also covers what happens when a save or notification loses its confirmation.
 
-I built this independent demo with fictional ecology lessons, people and integrations. The [engineering case study](CASE-STUDY.md) separates prior team contributions from this implementation.
+I built Canopy as an independent demo with sample ecology lessons and learner accounts. The [engineering case study](CASE-STUDY.md) explains how the lab handles access checks, model errors and retries.
 
 ![Canopy field station with an estuary map and a daily usage counter](studio-home.jpg)
 
@@ -58,7 +58,7 @@ Open [the studio](http://127.0.0.1:4178/studio). A fresh PostgreSQL cluster runs
 | Image jobs | Cancel a delayed print or reject malformed bytes. Keep a valid revision. | [Browser renderer](public/media.js) with session-only artwork |
 | Media room | Connect, retry playback and inspect packet counts, decoded video and audio levels. | [WebRTC loopback](public/media.js) and [Chrome checks](studio-browser.js) |
 
-The fourteen assistant roles use one optional local model. The three-case evaluation is separate. Template mode runs fixed examples to exercise the grader. CI uses this mode. An evaluation consumes three fictional units. Restart the local server to create a fresh temporary database.
+The fourteen assistant roles use one optional local model. The three-case evaluation is separate. Template mode runs fixed examples to exercise the grader. CI uses this mode. An evaluation consumes three sample units. Restart the local server to create a fresh temporary database.
 
 ### Try the [field notebook](http://127.0.0.1:4178/)
 
@@ -81,4 +81,4 @@ The fourteen assistant roles use one optional local model. The three-case evalua
 
 ## Scope
 
-This is a single-machine lab. Anyone using it can select either fictional learner. The selector is a test fixture. A deployed service would have to derive the learner from a verified session, enforce enrollment changes and protect request history across reloads. Keep the demo on localhost and use fictional text. The notebook retains pending saves in memory. The studio stores unresolved run IDs in local browser storage by learner and role. Stopping the server clears the database. A receipt from a previous database cannot restore a deleted run.
+This is a single-machine lab. Anyone using it can select either sample learner. The selector is a test fixture. A deployed service would have to derive the learner from a verified session, enforce enrollment changes and protect request history across reloads. Keep the demo on localhost and use sample text. The notebook retains pending saves in memory. The studio stores unresolved run IDs in local browser storage by learner and role. Stopping the server clears the database. A receipt from a previous database cannot restore a deleted run.

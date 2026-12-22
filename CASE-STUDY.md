@@ -1,28 +1,10 @@
 # Canopy · AI decisions, access and recovery
 
-A learner should be able to trust both the source of a recommendation and the outcome of pressing Save. I worked on these problems as a full-stack contributor to a team building a learning platform. This account omits client identities, private source material, provider settings and operational data.
-
-## What I contributed on the team
-
-I designed and implemented course administration, connected published lessons to a member classroom and added progress tracking. I worked across React, TypeScript and PostgreSQL, from the publishing interface to row-level policies. I helped verify a content release by comparing records before and after migrations. Other engineers shared the platform, member journeys, AI product and release responsibilities.
-
-**Search.** Long lessons made repeated text parsing expensive. I compared query plans, moved matching and ranking work into stored search vectors, and checked the ordered results and access behavior on a hosted environment. Storing derived values increases disk use and makes content changes more expensive. For a migration I would budget for the table rewrite and lock, compare the old and new results, and keep the previous read path available for rollback.
-
-**AI retrieval.** In an earlier iteration I implemented document ingestion, transcript parsing, chunking, embeddings and retrieval from reviewed material. I checked citation references against the evidence supplied to the answer and displayed sources. A valid citation ID still cannot prove that a claim follows from the cited passage. That needs a separate relevance and factual review. The team later changed this implementation.
-
-**Applied AI.** I worked on editable onboarding suggestions and interrupted speech input. In offline evaluation I checked whether script timing counted only words a person would say. I also built weekly coaching components across scheduling, scoped records, usage controls and reminders. Simulated input and development tests leave real microphone behavior, model quality and production adoption open.
-
-**Reliability.** I worked on retrying interrupted drafts, handling uncertain notification delivery, rejecting duplicate webhook events and checking account changes during saves. Where a second write could repeat work, I added a verification read. The lab below explores a different design for a server that supports replaying an operation ID.
-
-**Agent workflows.** I built guided briefs, reusable inputs, run histories, saved sources and recovery for unconfirmed results. I tied reports to stored measurements and tested how an advisor handled a missing record and a contradictory target. That controlled production exercise used fictional inputs. I also contributed to a small labeled AI discussion pilot. Other developers owned later parts of the assistant suite and the broader platform.
-
-**Voice and media.** I built server-side voice usage reservations and settlement. I tested conflicting requests and duplicate provider reports against PostgreSQL locally. Live charging is outside that claim. I also implemented checks for asynchronous image results, contributed to real-time room access and worked on playback recovery. A connected participant could still receive no audible sound. I checked transport and decoded audio separately.
-
-**Limits of the reconstruction.** These are selected engineering decisions I worked on. Canopy uses its own domain, implementation, data and examples. It does not reproduce the original product, visuals, private integrations, proprietary prompts, customer metrics or deployment environment.
+Can two learners ask the same question and get different answers for the right reason? I built this independent field school demo to test permissions, source attribution and interrupted saves with sample data.
 
 ## How the independent lab works
 
-There are two search paths. The field notebook uses PostgreSQL full-text search on published lessons. The studio takes an instructor-reviewed transcript through a separate, access-controlled pipeline. Both use synthetic materials. The model and demo domain are independent choices for this reconstruction.
+There are two search paths. The field notebook uses PostgreSQL full-text search on published lessons. The studio takes an instructor-reviewed transcript through a separate, access-controlled pipeline. Both use synthetic materials.
 
 ### From a transcript to a cited answer
 
@@ -108,7 +90,7 @@ Switching users kept a draft’s text but could restore a different selected les
 
 ## When the model gets the numbers wrong
 
-I supplied three new fictional worksheets to Qwen 2.5 3B running locally. Each case checks the returned source, decision and arithmetic independently. The model receives the counts and the task, while the expected answer is computed separately. The result below records one run and says nothing about overall model accuracy.
+I supplied three new sample worksheets to Qwen 2.5 3B running locally. Each case checks the returned source, decision and arithmetic independently. The model receives the counts and the task, while the expected answer is computed separately. The result below records one run and says nothing about overall model accuracy.
 
 | Input | Observed response | Independent check |
 | --- | --- | --- |
@@ -135,7 +117,7 @@ Run `npm run check:model` for a local provider check. It requires all roles to u
 
 Before a Studio assistant request leaves the browser, the UI records an opaque request ID for its learner and role. If storage cannot be verified, the UI stops dispatch. The server serializes that learner’s write and commits a history record before optionally dropping the reply. A lookup for the same learner, role and ID reads that result without another inference. A different learner cannot use the receipt. An unknown receipt cannot prove that an external provider did no work. This demo cannot guarantee exactly-once execution across a process crash or independent browser tabs.
 
-## Voice accounting in six fictional minutes
+## Voice accounting in six simulated minutes
 
 ```mermaid
 sequenceDiagram
