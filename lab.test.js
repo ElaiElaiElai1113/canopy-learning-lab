@@ -52,15 +52,30 @@ test("a lost acknowledgement leaves one durable note and an exact retry returns 
   assert.deepEqual((await call("list", {}, "reed")).notes, []);
 });
 test("parallel retries converge per learner, even with the same request ID", async () => {
+  const learners = ["reed", "fern"];
+  const note = { ...save, request: "note-0002", body: "Race at low tide." };
   const results = await Promise.all(
-    Array.from({ length: 16 }, (_, i) =>
-      call("notes", { ...save, request: "note-0002" }, i % 2 ? "fern" : "reed"),
-    ),
+    Array.from({ length: 16 }, async (_, i) => {
+      const learner = learners[i % 2];
+      return { learner, reply: await call("notes", note, learner) };
+    }),
   );
-  assert.equal(results.filter((x) => x.code === 201).length, 2);
-  assert.equal(results.filter((x) => x.replayed).length, 14);
-  assert.equal(new Set(results.map((x) => x.id)).size, 2);
-  assert.equal((await call("list", {}, "reed")).notes.length, 1);
+  const savedIds = new Set();
+  for (const learner of learners) {
+    const replies = results.filter((x) => x.learner === learner).map((x) => x.reply);
+    const created = replies.filter((x) => x.code === 201 && x.replayed === false);
+    const replayed = replies.filter((x) => x.code === 200 && x.replayed === true);
+    assert.equal(created.length, 1, learner);
+    assert.equal(replayed.length, 7, learner);
+    // Fern also has a note from the lost-reply test. Check this batch alone.
+    const visible = await call("list", {}, learner);
+    assert.equal(visible.code, 200);
+    const rows = visible.notes.filter((x) => x.body === note.body);
+    assert.equal(rows.length, 1, learner);
+    for (const reply of replies) assert.equal(reply.id, rows[0].id, learner);
+    savedIds.add(rows[0].id);
+  }
+  assert.equal(savedIds.size, 2);
 });
 test("competing payloads for one ID cannot replace a committed note", async () => {
   const write = (body) =>
